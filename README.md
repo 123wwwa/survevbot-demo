@@ -17,9 +17,9 @@ The game is [survev](https://github.com/survev/survev), an open-source clone of 
 | Algorithm | MAPPO: centralized training, decentralized execution |
 | Agents | squads of 4, 10–17 squads (40–68 players) per game |
 | Policy | recurrent actor (CNNs + set encoders + GRU), about 3.4M parameters, one decision every 0.25 s |
-| Training | about 1,100 hours of run time and about 125k policy updates, 9 October – 28 November 2026, still running |
+| Training | 1,124 hours of run time, 126,481 policy updates and 1.47 billion agent decisions, 9 October – 29 November 2026 (finished) |
 | Hardware | one desktop PC: Ryzen 7 7800X3D, RTX 5070 12 GB, 32 GB RAM |
-| Result | against a hand-written expert bot in the same games: 2.3× its kills per squad, 71% of one-on-one fights won (896 games, 24–27 November 2026) |
+| Result | against a hand-written expert bot with the same low-level control: 33 of 36 seeded games won (about 54% expected from squad share), 2.3× its kills per squad; on a public server, 53 of 85 squad games won |
 
 ## The problem
 
@@ -58,7 +58,16 @@ The game is [survev](https://github.com/survev/survev), an open-source clone of 
 
 ## Results (local simulation)
 
-**Against the rule-based expert bot (current model).** A greedy evaluation runs beside training: model squads and expert-bot squads play in the same games, on the training map, with simulated delay. Over 896 games from 24 to 27 November 2026:
+**Seeded head-to-head (final model).** Model squads and expert-bot squads, half each, play the same games. A seed fixes the map, the squads, every player's delay and every random draw, so each game replays byte for byte on the same hardware. The final model (update 126,481), always taking its most likely action, on seeds 1–36:
+
+| Map | Games won by a model squad | Kills per squad, model vs bot | Average place, model vs bot |
+|---|---|---|---|
+| woods | **33 of 36** (92%, 95% CI 78–98%) | 5.1 vs 2.2 | 5.8 vs 9.2 |
+| cobalt (the training map since mid-November) | 31 of 36 | 5.3 vs 1.9 | 5.9 vs 9.0 |
+
+With equal skill, model squads would win about 54% of these games (their share of the squads). Woods was named the main setting after the cobalt runs and before the woods runs, so all runs are shown: with the policy on the CPU instead of the GPU, where games drift apart after a while, the model won 27 (woods) and 31 (cobalt) of 36, 122 of 144 in all.
+
+**Evaluation beside training.** A greedy evaluation ran beside training: model squads and expert-bot squads play in the same games, on the training map, with simulated delay. Over 896 games from 24 to 27 November 2026 (about update 125,000):
 
 | Measure | Model squads | Notes |
 |---|---|---|
@@ -76,7 +85,7 @@ The expert bot uses the same low-level control as the model, so the gap is in th
 | v30 (21–22 Oct) | 1.13 | 0.95 | 3,170 |
 | v36 (30 Oct) | 1.92 | 1.38 | 957 |
 | v44 (11–13 Nov) | 2.58 | 1.67 | 3,231 |
-| v46 (22–28 Nov, current) | 2.21 | 1.87 | 13,594 |
+| v46 (22–28 Nov, final) | 2.21 | 1.87 | 13,594 |
 
 Training games sample actions instead of taking the most likely one. From 16 November training moved to a single new map, which explains the dip against the frozen model between v44 and v46; against the bots the trend kept rising.
 
@@ -84,13 +93,13 @@ Training games sample actions instead of taking the most likely one. From 16 Nov
 
 ## Outside the simulator
 
-In one uncontrolled test on 1 November 2026 (an earlier model, about update 84,800), a squad of four model-controlled clients played 112 squad games on a public server and won 40 (36%, 95% CI 27–45%). With equal teams, chance would be about 10%. The result depends heavily on network delay, and the other players were human and did not know they were playing bots, so it is reported only as a single aggregate. The bot is not released.
+In an uncontrolled test on the evening of 11 November 2026 (Korean time), a squad of four model-controlled clients (an earlier model, updates 102,166 and 102,384) played 85 squad games on a public server and won 53 (62%, 95% CI 51–73%). If every squad were equally strong, a squad would win about 6.9% of these games, so this is about 9 times that rate; the squad scored 4.1 kills per death. The 85 games are all of that night's squad games with these two model versions at similar network delay; 23 games with an older version (19 won) are left out. The result depends heavily on network delay, and the other players were human and did not know they were playing bots, so it is reported only as a single aggregate. The bot is not released.
 
 ## Training
 
 - **Hardware**: one desktop PC. AMD Ryzen 7 7800X3D (8 cores, 16 threads), NVIDIA GeForce RTX 5070 (12 GB), 32 GB RAM, Windows 11.
-- **Setup**: game worker processes on the CPU (currently 8, between 4 and 14 over the project) feed one server and one GPU learner.
-- **Time**: about 1,100 hours of training run time from 9 October to 28 November 2026, including branches later rolled back. The model in training is at about 125,000 policy updates, after about 127,000 games and 1.4 billion agent decisions. Training is still going.
+- **Setup**: game worker processes on the CPU (between 4 and 14 over the project) feed one server and one GPU learner.
+- **Time**: 1,124 hours of training run time over 51 days, from 9 October to 29 November 2026, including branches later rolled back. Training ended at 126,481 policy updates, after 125,465 games and 1.47 billion agent decisions.
 
 ## What I learned
 
@@ -106,7 +115,7 @@ In one uncontrolled test on 1 November 2026 (an earlier model, about update 84,8
 
 [The replay page](https://123wwwa.github.io/survevbot-demo/) holds 10 full matches, each won by a model squad. Follow any squad or a single player, turn each squad's AI intent lines (where it means to go and who it is targeting) on and off, and jump to any point of a match. `RL · latest` is the model in training, `RL · snapshot` is a saved version of it used as an opponent, and `baseline` is the scripted bot.
 
-The matches were recorded on 28 November 2026 on the map used in training since mid-November, with the model described above (about update 125,000). They are the greedy evaluation games the results come from: wins were kept and losses dropped, so the page shows the model at its best, not a typical match.
+The matches were recorded on 28 November 2026 on the map used in training since mid-November, with the model in training at the time (about update 125,000, shortly before the final 126,481). They are the greedy evaluation games the results come from: wins were kept and losses dropped, so the page shows the model at its best, not a typical match.
 
 ## Not included
 
