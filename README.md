@@ -2,7 +2,7 @@
 
 Squads of four AI agents that learned to play a 2D battle royale with multi-agent reinforcement learning (MAPPO), trained on one desktop PC. A personal research project.
 
-**[Watch full matches in your browser](https://123wwwa.github.io/survevbot-demo/)** · [short clip](https://www.youtube.com/shorts/PPAVNHRAb7k) (October 2026 model)
+**[Watch full matches in your browser](https://123wwwa.github.io/survevbot-demo/)** · [short clip](https://www.youtube.com/shorts/PPAVNHRAb7k) (October 2026 model) · [paper (PDF)](https://123wwwa.github.io/survevbot-demo/paper.pdf)
 
 ![The policy network deciding live during training: inputs, encoders, GRU, the three heads and the choice](media/network-live.gif)
 
